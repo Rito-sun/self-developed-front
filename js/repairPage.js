@@ -136,7 +136,7 @@ new Vue({
         return;
       }
     
-      axios.post('http://127.0.0.1:8081/sd/management/updateRepairManagement', this.currentOrder, {
+      axios.post('http://127.0.0.1:8081/sd/management/update', this.currentOrder, {
         headers: {
           'Content-Type': 'application/json',
         },
@@ -173,7 +173,7 @@ new Vue({
             return;
           }
           axios.post(
-              'http://127.0.0.1:8081/sd/management/deleteRepairManagement',
+              'http://127.0.0.1:8081/sd/management/delete',
               null, // post请求的第二个参数是请求体，这里传null（因为参数在URL）
               {
                 params: { // 第三个参数是配置项，params里的参数会拼到URL后
@@ -243,7 +243,7 @@ new Vue({
         repairNotes: this.newOrder.repairNotes,
         technicianId: this.userId, // 当前用户 ID
       };
-      axios.post('http://127.0.0.1:8081/sd/management/createRepairManagement', newOrder)
+      axios.post('http://127.0.0.1:8081/sd/management/add', newOrder)
         .then(() => {
           this.$message.success('订单添加成功！');
           this.fetchTableData(); // 刷新表格数据

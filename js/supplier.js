@@ -4,6 +4,9 @@ new Vue({
     return {
       activeIndex: '5-1',
       searchKeyword: '',
+      lastSearchKeyword:'', //记录上次搜索的关键词
+      searchTimer: null,     // 防抖定时器
+      isSearching: false,    // 搜索状态标识
       tableData: [],
       loading: false,
       userId: 1,
@@ -76,11 +79,47 @@ new Vue({
       }
     };
   },
+  watch: {
+    searchKeyword: {
+      handler(newVal) {
+        console.log('搜索关键词变化:', newVal);
+
+        // 清除之前的定时器
+        if (this.searchTimer) {
+          clearTimeout(this.searchTimer);
+        }
+
+        // 如果清空了，立即刷新
+        if (newVal === '') {
+          console.log('搜索框已清空，立即刷新');
+          this.pageNum = 1;
+          this.fetchTableData();
+          return;
+        }
+
+        // 设置防抖定时器
+        this.searchTimer = setTimeout(() => {
+          this.pageNum = 1;
+          this.fetchTableData();
+        }, 300);
+      },
+      immediate: false
+    }
+  },
   created() {
     this.getUserInfoFromCookie();
     this.fetchTableData();
   },
   methods: {
+    // ================ 实时搜索核心方法 ================
+
+    updateSearch(value) {
+      console.log('输入变化:', value);
+      this.searchKeyword = value;
+    },
+
+
+
     getUserInfoFromCookie() {
       const userInfoEncoded = Cookies.get('userInfo');
       if (userInfoEncoded) {
@@ -95,15 +134,24 @@ new Vue({
       }
     },
 
-    updateSearch(value) {
-      this.searchKeyword = value;
-    },
+
     filterTable() {
       this.pageNum = 1;
       this.fetchTableData();
     },
 
+    // 页面加载时添加键盘监听
+    mounted() {
+      document.addEventListener('keydown', this.handleKeydown);
+    },
+
+    // 页面销毁时移除监听
+    beforeDestroy() {
+      document.removeEventListener('keydown', this.handleKeydown);
+    },
+
     fetchTableData() {
+
       this.loading = true;
       axios.get(`${this.baseURL}/supplier/getAllSupplierManagement`, {
         params: {
@@ -157,7 +205,18 @@ new Vue({
           {
             dangerouslyUseHTMLString: true,
             confirmButtonText: '确定',
-            width: '400px'
+            width: '400px',
+
+            // 添加关闭回调
+            callback: () => {
+              // 强制所有按钮失去焦点
+              this.$nextTick(() => {
+                const activeElement = document.activeElement;
+                if (activeElement && activeElement.blur) {
+                  activeElement.blur();
+                }
+              });
+            }
           }
       );
     },
@@ -173,6 +232,7 @@ new Vue({
       this.addSupplierDialog = true;
     },
     submitNewSupplier() {
+      console.log("1111")
       this.$refs.addSupplierForm.validate((isValid) => {
         if (isValid) {
           const dataToSubmit = {

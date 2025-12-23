@@ -46,12 +46,6 @@
         <el-carousel-item>
             <img src="/static/img/brand4.jpg" class="carousel-image">
         </el-carousel-item>
-        <el-carousel-item>
-            <img src="/static/img/brand5.jpg" class="carousel-image">
-        </el-carousel-item>
-        <el-carousel-item>
-            <img src="/static/img/brand6.jpg" class="carousel-image">
-        </el-carousel-item>
     </el-carousel>
 
     <!-- 页面内容区 -->
@@ -65,9 +59,12 @@
         <!-- 搜索栏 + 新增按钮 -->
         <template>
             <div class="searchInput" style="width: 380px;margin-bottom: 16px;">
-                <el-input v-model="searchKeyword" placeholder="搜索关键词（支持供应商/配件编号）" clearable size="mini"
-                          @input="updateSearch" @keyup.enter="filterTable"></el-input>
-                <el-button class="minibutton" size="mini" type="primary" @click="filterTable"><i class="el-icon-search"></i></el-button>
+                <el-input v-model="searchKeyword" placeholder="供应商/配件名称编号" clearable size="mini"
+                          @input="updateSearch">
+                        <!-- 添加搜索图标 -->
+                        <i slot="prefix" class="el-input__icon el-icon-search"></i>
+                </el-input>
+<!--                <el-button class="minibutton" size="mini" type="primary" @click="filterTable"><i class="el-icon-search"></i></el-button>-->
                 <el-button class="minibutton" size="mini" type="success" @click="addSupplier">
                     <i class="el-icon-plus"></i> 新增供应记录
                 </el-button>

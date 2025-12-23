@@ -22,12 +22,40 @@ new Vue({
         stockQuantity: '',
         supplierId:''
       },
+      searchTimeout: null, // 新增：防抖定时器
     };
   },
   created() {
     this.fetchTableData(); // 初始化获取表格数据
   },
   methods: {
+    // 修改：使用防抖处理搜索输入
+    handleSearch() {
+      // 清除之前的定时器
+      if (this.searchTimeout) {
+        clearTimeout(this.searchTimeout);
+      }
+
+      // 设置新的定时器，延迟500毫秒后执行搜索
+      this.searchTimeout = setTimeout(() => {
+        console.log(`搜索关键词: ${this.searchKeyword}`);
+        this.pageNum = 1; // 搜索时重置到第一页
+        this.fetchTableData();
+      }, 400); // 延迟500ms，避免频繁请求
+    },
+
+    // 也可以提供一个立即搜索的方法（如果需要）
+    searchImmediately() {
+      if (this.searchTimeout) {
+        clearTimeout(this.searchTimeout);
+      }
+      console.log(`立即搜索: ${this.searchKeyword}`);
+      this.pageNum = 1;
+      this.fetchTableData();
+    },
+
+
+
     // 实时更新搜索关键词
     updateSearch(value) {
       this.searchKeyword = value;
@@ -242,6 +270,14 @@ new Vue({
             this.$message.error('添加订单失败，请稍后重试。');
           });
     },
+
+    // 清空搜索时立即查询
+    handleClear() {
+      this.searchKeyword = '';
+      this.searchImmediately();
+    },
+
+
     // 跳转的方法
     goToIndex() {window.location.href = '/index.html';},
     goToRepair() {window.location.href = '/page/repair.html';},

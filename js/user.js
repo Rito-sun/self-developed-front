@@ -6,8 +6,8 @@ new Vue({
         searchKeyword: '',
         tableData: [],         // 表格数据
         loading: false,        // 加载状态
-        userId: null,             // 用户ID
-        userRole: 1,           // 用户角色
+        userId: 0,             // 用户ID
+        userRole: 0,           // 用户角色
         pageNum: 1,            // 当前页码
         pageSize: 10,          // 每页显示条数
         sortField: 'created_at', // 排序字段
@@ -73,6 +73,19 @@ new Vue({
 
       // 获取表格数据，支持带参数的搜索
       fetchTableData() {
+        // 从 Cookie 中获取用户信息
+        const userInfoEncoded = Cookies.get('userInfo');
+        if (userInfoEncoded) {
+          const userInfoDecoded = decodeURIComponent(userInfoEncoded);
+          const userInfo = JSON.parse(userInfoDecoded);
+          console.log(userInfo);
+          this.userId = userInfo.userId;
+          this.userRole = userInfo.roleId;
+
+
+          console.log(`用户ID: ${this.userId}, 用户角色: ${this.userRole}`);
+        }
+
         this.loading = true;
         console.log('使用参数从后端获取表数据:', {
           userId: this.userId,
@@ -216,21 +229,44 @@ new Vue({
       },
 
       deleteUser(user) {
-        this.$confirm(
-          `确认删除用户 ID ${user.userId} 吗？`,
-          '删除确认',
-          {
-            confirmButtonText: '确定',
-            cancelButtonText: '取消',
-            type: 'warning',
+        // this.$confirm(
+        //   `确认删除用户 ID ${user.userId} 吗？`,
+        //   '删除确认',
+        //   {
+        //     confirmButtonText: '确定',
+        //     cancelButtonText: '取消',
+        //     type: 'warning',
+        //   }
+        // )
+        this.$prompt('请输入密码以确认删除', '删除确认', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          inputType: 'password',
+          inputValidator: (value) => {
+            // 密码验证逻辑
+            if (!value) {
+              return '密码不能为空';
+            }
+            if (value.length > 30) {
+              return '密码长度不能超过30位';
+            }
+            if (/\s/.test(value)) {
+              return '密码不能包含空格';
+            }
+            return true;
           }
-        )
-        .then(() => {
+        })
+        .then(({value}) => {
           // 调用后端删除接口
-          axios.delete(`http://127.0.0.1:8081/sd/user/delete/${user.userId}`)
-            .then(() => {
-              this.tableData = this.tableData.filter(o => o.userId !== user.userId);
-              this.$message.success('订单删除成功！');
+          axios.delete(`http://127.0.0.1:8081/sd/user/delete?userId=${user.userId}&password=${value}`)
+            .then( response => {
+              // 检查响应状态码
+              if (response.data.code === 200) {
+                this.tableData = this.tableData.filter(o => o.userId !== user.userId);
+                this.$message.success('用户删除成功！');
+              }else {
+                this.$message.error('删除订单失败，请稍后再试。');
+              }
             })
             .catch(() => {
               this.$message.error('删除订单失败，请稍后再试。');

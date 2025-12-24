@@ -9,8 +9,8 @@ new Vue({
       isSearching: false,    // 搜索状态标识
       tableData: [],
       loading: false,
-      userId: 1,
-      userRole: 1,
+      userId: 0,
+      userRole: 0,
       pageNum: 1,
       pageSize: 10,
       sortField: 'created_at',
@@ -151,6 +151,18 @@ new Vue({
     },
 
     fetchTableData() {
+      // 从 Cookie 中获取用户信息
+      const userInfoEncoded = Cookies.get('userInfo');
+      if (userInfoEncoded) {
+        const userInfoDecoded = decodeURIComponent(userInfoEncoded);
+        const userInfo = JSON.parse(userInfoDecoded);
+        console.log(userInfo);
+        this.userId = userInfo.userId;
+        this.userRole = userInfo.roleId;
+
+
+        console.log(`用户ID: ${this.userId}, 用户角色: ${this.userRole}`);
+      }
 
       this.loading = true;
       axios.get(`${this.baseURL}/supplier/getAllSupplierManagement`, {
@@ -159,7 +171,9 @@ new Vue({
           pageNum: this.pageNum,
           pageSize: this.pageSize,
           sortField: this.sortField,
-          sortOrder: this.sortOrder
+          sortOrder: this.sortOrder,
+          userId: this.userId,
+          userRole: this.userRole
         }
       })
           .then(response => {
@@ -232,7 +246,6 @@ new Vue({
       this.addSupplierDialog = true;
     },
     submitNewSupplier() {
-      console.log("1111")
       this.$refs.addSupplierForm.validate((isValid) => {
         if (isValid) {
           const dataToSubmit = {

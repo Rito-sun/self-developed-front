@@ -1,0 +1,20 @@
+/* 添加媒体查询 */
+@media (max-width: 768px) {
+    .el-table {
+        font-size: 12px;
+    }
+
+    .searchInput {
+        width: 100% !important;
+        flex-direction: column;
+    }
+
+    .minibutton {
+        margin-top: 10px;
+        width: 100%;
+    }
+
+    .el-dialog {
+        width: 95% !important;
+    }
+}

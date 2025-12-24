@@ -112,4 +112,32 @@ body {
     padding: 8px;
     zoom: 1.5;
     border-radius: 50px;
+<<<<<<< HEAD
+=======
+}
+
+/* 修复轮播图的上边距问题 */
+.el-carousel {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+.el-carousel__container {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+.el-carousel__item {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+.carousel-image {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+>>>>>>> origin/everyday/taishu
 }

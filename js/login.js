@@ -57,7 +57,13 @@ new Vue({
                     console.log('用户信息：', data.data);
 
                     // 跳转到主页或其他页面
-                    window.location.href = '/index.html';
+                    if(data.data.roleId === 4){
+                        window.location.href = '/page/repair.html';
+                    }else if(data.data.roleId === 5){
+                        window.location.href = '/page/supplier.html';
+                    }else{
+                        window.location.href = '/index.html';
+                    }
                     return;
                 } else {
                     this.$message.error(data.msg || '登录失败');

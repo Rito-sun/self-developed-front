@@ -65,7 +65,8 @@
                         <i slot="prefix" class="el-input__icon el-icon-search"></i>
                 </el-input>
 <!--                <el-button class="minibutton" size="mini" type="primary" @click="filterTable"><i class="el-icon-search"></i></el-button>-->
-                <el-button class="minibutton" size="mini" type="success" @click="addSupplier">
+
+                <el-button v-if="userRole === 1 || userRole === 5" class="minibutton" size="mini" type="success" @click="addSupplier">
                     <i class="el-icon-plus"></i> 新增供应记录
                 </el-button>
             </div>

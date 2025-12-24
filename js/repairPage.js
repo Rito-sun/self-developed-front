@@ -6,8 +6,8 @@ new Vue({
       searchKeyword: '',       // 搜索关键词
       tableData: [],           // 表格数据
       loading: false,          // 加载状态
-      userId: 1,               // 用户ID
-      userRole: 1,             // 用户角色
+      userId: 0,               // 用户ID
+      userRole: 0,             // 用户角色
       pageNum: 1,              // 当前页码
       pageSize: 10,            // 每页显示条数
       sortField: 'created_at', // 排序字段
@@ -67,6 +67,19 @@ new Vue({
 
     // 获取表格数据
     fetchTableData() {
+      // 从 Cookie 中获取用户信息
+      const userInfoEncoded = Cookies.get('userInfo');
+      if (userInfoEncoded) {
+        const userInfoDecoded = decodeURIComponent(userInfoEncoded);
+        const userInfo = JSON.parse(userInfoDecoded);
+        console.log(userInfo);
+        this.userId = userInfo.userId;
+        this.userRole = userInfo.roleId;
+
+
+        console.log(`用户ID: ${this.userId}, 用户角色: ${this.userRole}`);
+      }
+
       this.loading = true; // 显示加载状态
       axios.get('http://127.0.0.1:8081/sd/management/getAllRepairManagement', {
         params: {

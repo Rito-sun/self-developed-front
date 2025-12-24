@@ -76,7 +76,7 @@
                             margin-bottom: 20px;>
                     </el-input>
                     <el-button icon="el-icon-search" style="background-color: #409EFF; color: white;" size="mini" slot="append" @click="searchImmediately"></el-button>
-                    <el-button class="minibutton" size="mini" type="success" @click="addOrder">
+                    <el-button v-if="userRole === 1 || userRole === 3 || userRole === 4" class="minibutton" size="mini" type="success" @click="addOrder">
                         <i class="el-icon-plus"></i> 添加订单
                     </el-button>
                 </div>

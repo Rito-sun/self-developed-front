@@ -70,6 +70,17 @@ new Vue({
 
     // 获取表格数据，支持带参数的搜索
     fetchTableData() {
+      // 从 Cookie 中获取用户信息
+      const userInfoEncoded = Cookies.get('userInfo');
+      if (userInfoEncoded) {
+        const userInfoDecoded = decodeURIComponent(userInfoEncoded);
+        const userInfo = JSON.parse(userInfoDecoded);
+
+        this.userId = userInfo.userId;
+        this.userRole = userInfo.roleId;
+
+        console.log(`用户ID: ${this.userId}, 用户角色: ${this.userRole}`);
+      }
       this.loading = true;
       console.log('使用参数从后端获取表数据:', {
         userId: this.userId,
@@ -94,6 +105,24 @@ new Vue({
         }
       })
       .then(response => {
+        if (this.userRole !== 1 && this.userRole !== 4) {
+          // 如果没有权限（不是1或4），弹出提示框
+          const permissionMsg = response.data.msg;
+          this.$alert(
+              permissionMsg,
+              '权限不足',
+              {
+                confirmButtonText: '确定',
+                type: 'warning',
+              }
+          );
+          // 清空表格数据
+          this.tableData = [];
+          this.count = 0;
+          return;
+        }
+
+
         console.log('后端返回的数据:', response.data);
         // 假设后端返回的数据在 response.data.repairRequest
         const pageResult = response.data.data.pageResult;
@@ -174,7 +203,7 @@ new Vue({
               this.fetchTableData(); // 刷新表格数据
               this.updatePartDialog = false; // 关闭弹窗
             } else {
-              this.$message.error(`修改失败：${response.data.message}`);
+              this.$message.error(`修改失败：${response.data.msg}`);
             }
           })
           .catch((error) => {
@@ -238,6 +267,20 @@ new Vue({
 
     // 添加订单（逻辑占位）
     addPart() {
+
+      // 检查用户权限
+      if (this.userRole !== 1 && this.userRole !== 4) {
+        this.$alert(
+            '你没有权限添加数据！',
+            '权限不足',
+            {
+              confirmButtonText: '确定',
+              type: 'warning',
+            }
+        );
+        return; // 没有权限，直接返回，不打开弹窗
+      }
+
       // 打开添加订单的弹窗
       this.newPart = {
         partName: '',
@@ -249,6 +292,20 @@ new Vue({
     },
 
     submitNewPart() {
+      // 提交前再次检查权限（双重保障）
+      if (this.userRole !== 1 && this.userRole !== 4) {
+        this.$alert(
+            '你没有权限添加数据！',
+            '权限不足',
+            {
+              confirmButtonText: '确定',
+              type: 'warning',
+            }
+        );
+        this.addPartDialog = false; // 关闭弹窗
+        return;
+      }
+
       if (!this.newPart.partName || !this.newPart.partPrice || !this.newPart.stockQuantity || !this.newPart.supplierId) {
         this.$message.error('请填写完整信息！');
         return;

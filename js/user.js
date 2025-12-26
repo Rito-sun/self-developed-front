@@ -258,13 +258,23 @@ new Vue({
         })
         .then(({value}) => {
           // 调用后端删除接口
-          axios.delete(`http://127.0.0.1:8081/sd/user/delete?userId=${user.userId}&password=${value}`)
+          axios.post('http://127.0.0.1:8081/sd/user/delete', {
+                userId: user.userId,
+                password: value
+          }
+          , {
+                headers: {
+                  'Content-Type': 'application/x-www-form-urlencoded'
+                }
+              }
+              )
             .then( response => {
               // 检查响应状态码
               if (response.data.code === 200) {
                 this.tableData = this.tableData.filter(o => o.userId !== user.userId);
                 this.$message.success('用户删除成功！');
               }else {
+                console.log("来凝结成功了吗")
                 this.$message.error('删除订单失败，请稍后再试。');
               }
             })

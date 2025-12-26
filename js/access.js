@@ -317,10 +317,14 @@ new Vue({
         supplierId:this.newPart.supplierId
       };
       axios.post('http://127.0.0.1:8081/sd/parts/addPart', newPart)
-          .then(() => {
-            this.$message.success('配件添加成功！');
-            this.fetchTableData(); // 刷新表格数据
-            this.addPartDialog = false; // 关闭弹窗
+          .then((response) => {
+            if (response.data.code === 200) {
+              this.$message.success('配件添加成功！');
+              this.fetchTableData(); // 刷新表格数据
+              this.addPartDialog = false; // 关闭弹窗
+            } else {
+              this.$message.error(`添加失败：${response.data.msg}`);
+            }
           })
           .catch((error) => {
             console.error('添加订单失败:', error);

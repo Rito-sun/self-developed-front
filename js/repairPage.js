@@ -124,7 +124,7 @@ new Vue({
               }));
               this.count = response.data.data.count;
             } else {
-              this.$message.error('获取数据失败，请稍后再试。');
+              this.$message.error(`获取数据失败：${response.data.msg || '未知错误'}`);
             }
           })
       .catch(error => {

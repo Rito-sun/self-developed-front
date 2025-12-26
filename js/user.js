@@ -274,8 +274,7 @@ new Vue({
                 this.tableData = this.tableData.filter(o => o.userId !== user.userId);
                 this.$message.success('用户删除成功！');
               }else {
-                console.log("来凝结成功了吗")
-                this.$message.error('删除订单失败，请稍后再试。');
+                this.$message.error(`删除失败：${response.data.msg || '未知错误'}`);
               }
             })
             .catch(() => {

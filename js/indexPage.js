@@ -119,7 +119,10 @@ new Vue({
               }
           })
           .then(response => {
-              console.log('后端返回的数据:', response.data);
+              if (response.data.code === 200) {
+              }else {
+                  this.$message.error(`获取数据失败：${response.data.msg || '未知错误'}`);
+              }
               // 假设后端返回的数据在 response.data.repairRequest
               this.tableData = response.data.data.repairRequest.map(item => ({
                   requestId: item.requestId,
@@ -134,7 +137,7 @@ new Vue({
           })
           .catch(error => {
               console.error('获取表数据时出错:', error);
-              this.$message.error('获取数据失败，请稍后再试。');
+              this.$message.error(`获取数据失败：${response.data.msg || '未知错误'}`);
           })
           .finally(() => {
               this.loading = false;
@@ -190,11 +193,11 @@ new Vue({
                       this.tableData = this.tableData.filter(o => o.requestId !== order.requestId);
                       this.$message.success('订单删除成功！');
                   } else {
-                      this.$message.error('删除订单失败，请稍后再试。');
+                      this.$message.error(`删除失败：${response.data.msg || '未知错误'}`);
                   }
               })
               .catch(() => {
-                  this.$message.error('删除订单失败，请稍后再试。');
+                  this.$message.error(`删除失败：${response.data.msg || '未知错误'}`);
               });
           }).catch(() => {
               this.$message.info('取消删除操作');
